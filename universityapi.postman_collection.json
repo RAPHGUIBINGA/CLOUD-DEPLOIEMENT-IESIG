@@ -1,202 +1,94 @@
-{
+﻿{
   "info": {
     "_postman_id": "c800ed34-fbb9-436a-b0e0-b246e8d78f1d",
-    "name": "universityapi",
-    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60893991",
-    "_collection_link": "https://go.postman.co/collection/60893991-c800ed34-fbb9-436a-b0e0-b246e8d78f1d?source=collection_link"
+    "name": "University API",
+    "description": "Collection de tests de l'API de gestion des étudiants.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8000"},
+    {"key": "studentId", "value": ""}
+  ],
   "item": [
     {
-      "name": "Get data",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "postman-echo.com/get",
-          "host": [
-            "postman-echo",
-            "com"
-          ],
-          "path": [
-            "get"
-          ]
-        },
-        "description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
-      },
-      "response": []
+      "name": "01 - Vérifier l'API",
+      "request": {"method": "GET", "url": "{{baseUrl}}/"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });"]}}]
     },
     {
-      "name": "Post data",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Successful POST request\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-              "});",
-              ""
-            ]
-          }
-        }
-      ],
+      "name": "02 - Liste des étudiants",
+      "request": {"method": "GET", "url": "{{baseUrl}}/students"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Réponse sous forme de tableau', function () { pm.expect(pm.response.json()).to.be.an('array'); });"]}}]
+    },
+    {
+      "name": "03 - Créer un étudiant",
       "request": {
         "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n\t\"name\": \"Add your name in the body\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "postman-echo.com/post",
-          "host": [
-            "postman-echo",
-            "com"
-          ],
-          "path": [
-            "post"
-          ]
-        },
-        "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Postman Test\",\"date_of_birth\":null,\"sexe\":\"M\"}"},
+        "url": "{{baseUrl}}/students"
       },
-      "response": []
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Création HTTP 201', function () { pm.response.to.have.status(201); });", "const data = pm.response.json();", "pm.expect(data.id).to.exist;", "pm.collectionVariables.set('studentId', data.id);"]}}]
     },
     {
-      "name": "Get data Copy",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "postman-echo.com/get",
-          "host": [
-            "postman-echo",
-            "com"
-          ],
-          "path": [
-            "get"
-          ]
-        },
-        "description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
-      },
-      "response": []
+      "name": "04 - Consulter l'étudiant créé",
+      "request": {"method": "GET", "url": "{{baseUrl}}/students/{{studentId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Consultation HTTP 200', function () { pm.response.to.have.status(200); });"]}}]
     },
     {
-      "name": "GET - Liste des étudiants",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Le serveur répond avec HTTP 200\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test(\"La réponse est une liste JSON\", function () {",
-              "    const data = pm.response.json();",
-              "    pm.expect(data).to.be.an(\"array\");",
-              "});"
-            ]
-          }
-        }
-      ],
+      "name": "05 - Remplacer les informations (PUT)",
       "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://127.0.0.1:8000/students",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1"
-          ],
-          "port": "8000",
-          "path": [
-            "students"
-          ]
-        }
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Postman Test PUT\",\"date_of_birth\":null,\"sexe\":\"F\"}"},
+        "url": "{{baseUrl}}/students/{{studentId}}"
       },
-      "response": []
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Modification PUT HTTP 200', function () { pm.response.to.have.status(200); });"]}}]
     },
     {
-      "name": "POST - Créer un étudiant",
+      "name": "06 - Modifier partiellement (PATCH)",
       "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": ""
-        }
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Postman Test PATCH\"}"},
+        "url": "{{baseUrl}}/students/{{studentId}}"
       },
-      "response": []
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Modification PATCH HTTP 200', function () { pm.response.to.have.status(200); });"]}}]
     },
     {
-      "name": "POST - Test validation 422",
+      "name": "07 - PATCH sans modification (400)",
       "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": ""
-        }
+        "method": "PATCH",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{}"},
+        "url": "{{baseUrl}}/students/{{studentId}}"
       },
-      "response": []
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Statut HTTP 400', function () { pm.response.to.have.status(400); });"]}}]
     },
     {
-      "name": "POST - Créer Emma",
+      "name": "08 - Valeur sexe invalide (422)",
       "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": ""
-        }
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"name\":\"Test Validation\",\"date_of_birth\":null,\"sexe\":\"X\"}"},
+        "url": "{{baseUrl}}/students"
       },
-      "response": []
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Statut HTTP 422', function () { pm.response.to.have.status(422); });"]}}]
     },
     {
-      "name": "GET - Vérifier Emma",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": ""
-        }
-      },
-      "response": []
+      "name": "09 - Étudiant inexistant (404)",
+      "request": {"method": "GET", "url": "{{baseUrl}}/students/999999999"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Statut HTTP 404', function () { pm.response.to.have.status(404); });"]}}]
+    },
+    {
+      "name": "10 - Supprimer l'étudiant créé",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/students/{{studentId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Suppression HTTP 204', function () { pm.response.to.have.status(204); });"]}}]
+    },
+    {
+      "name": "11 - Vérifier la suppression (404)",
+      "request": {"method": "GET", "url": "{{baseUrl}}/students/{{studentId}}"},
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('Étudiant supprimé - HTTP 404', function () { pm.response.to.have.status(404); });"]}}]
     }
   ]
 }
